@@ -1,0 +1,42 @@
+# Not executed in the authoring environment (no Docker daemon) — validate with `docker compose config`.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: aether, POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-aether}", POSTGRES_DB: aether }
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL","pg_isready -U aether"], interval: 5s, retries: 10 }
+  redis:
+    image: redis:7-alpine
+    healthcheck: { test: ["CMD","redis-cli","ping"], interval: 5s, retries: 10 }
+  kafka:
+    image: apache/kafka:3.8.0          # KRaft single node, no ZooKeeper
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+  backend:
+    build: ./backend
+    env_file: [.env]
+    environment:
+      AETHER_DATABASE_URL: postgresql+psycopg2://aether:${POSTGRES_PASSWORD:-aether}@postgres:5432/aether
+      AETHER_REDIS_URL: redis://redis:6379/0
+      AETHER_KAFKA_BOOTSTRAP: kafka:9092
+    depends_on: { postgres: { condition: service_healthy }, redis: { condition: service_healthy }, kafka: { condition: service_started } }
+    volumes: [./data:/app/data]
+    ports: ["8000:8000"]
+  frontend:
+    build: ./frontend
+    environment: { BACKEND_URL: "http://backend:8000" }
+    depends_on: [backend]
+    ports: ["3000:3000"]
+  spark-batch:                      # optional: docker compose --profile spark run spark-batch
+    profiles: [spark]
+    image: apache/spark:3.5.1-python3
+    command: /opt/spark/bin/spark-submit /app/scripts/spark_batch_job.py --input /data/synth --output /data/spark_out
+    volumes: [./backend:/app, ./data:/data]
+volumes: { pgdata: {} }

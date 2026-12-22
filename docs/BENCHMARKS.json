@@ -1,0 +1,98 @@
+{
+ "hardware": {
+  "cpu": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "cores": 4,
+  "ram_gb": 15.7,
+  "os": "Linux-6.18.44-fc-v2836-x86_64-with-glibc2.39",
+  "python": "3.13.18"
+ },
+ "config": {
+  "transactions": 1000000,
+  "customers": 20000,
+  "scale_test": 5000000,
+  "workflows": 20,
+  "queries": 50,
+  "out": "../docs/BENCHMARKS.md"
+ },
+ "generation": {
+  "rows": 1001977,
+  "seconds": 3.41,
+  "rows_per_s": 293835
+ },
+ "training": {
+  "seconds": 12.5,
+  "timing": {
+   "feature_build": 4.2,
+   "xgb_fit": 6.36
+  },
+  "test": {
+   "precision": 0.7930832356389215,
+   "recall": 0.6217830882352942,
+   "f1": 0.6970633693972179,
+   "roc_auc": 0.9812024303734815,
+   "pr_auc": 0.7661528506844221,
+   "brier": 0.00590935256332159
+  }
+ },
+ "batch_ingestion": {
+  "rows_in": 1001977,
+  "rows_valid": 997938,
+  "rows_rejected": 2045,
+  "rows_duplicates": 1994,
+  "rows_stored": 997938,
+  "seconds": 35.033,
+  "rows_per_s": 28601,
+  "stage_seconds": {
+   "ingest": 0.2281,
+   "validate+clean": 1.0939,
+   "transform": 0.0527,
+   "features": 2.159,
+   "score": 7.0852,
+   "store": 24.3965
+  }
+ },
+ "scoring_batch": {
+  "rows": 100000,
+  "seconds": 0.656,
+  "rows_per_s": 152420
+ },
+ "scoring_single_event_ms": {
+  "n": 1500,
+  "p50": 11.2,
+  "p95": 16.15,
+  "p99": 21.74
+ },
+ "stream": {
+  "bus": "in-memory",
+  "events": 10023,
+  "seconds": 2.215,
+  "throughput_eps": 4525.3,
+  "latency_ms_p50": 1122.8406429290771,
+  "latency_ms_p95": 2133.351516723633
+ },
+ "agent_workflow_ms": {
+  "n": 20,
+  "p50": 144.1,
+  "p95": 198.7,
+  "note": "5 agents/stages, durable checkpointing, DB logging; up to human gate"
+ },
+ "nl_query_ms": {
+  "n": 50,
+  "p50": 24.8,
+  "p95": 72.4,
+  "max": 96.0
+ },
+ "scale_test_no_db": {
+  "rows": 4990033,
+  "partitions": 10,
+  "wall_s": 58.1,
+  "pipeline_s_excl_generation": 46.3,
+  "rows_per_s_excl_generation": 107754,
+  "generate_s": 11.8,
+  "validate_s": 4.0,
+  "features_s": 11.5,
+  "score_s": 30.8,
+  "peak_note": "partition-at-a-time; memory bounded by one partition",
+  "scope": "validate+features+scoring only (no DB write)"
+ }
+}

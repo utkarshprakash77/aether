@@ -1,0 +1,12 @@
+.venv
+data/
+backend/data/
+__pycache__/
+*.pyc
+.env
+frontend/node_modules
+frontend/.next
+frontend/test-results
+frontend/*.tsbuildinfo
+
+logs/
